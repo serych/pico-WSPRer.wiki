@@ -20,7 +20,7 @@ The WSPR protocol is based on ultra-narrowband FSK modulation at a very precise 
 The first is by using a very precise crystal oscillator in the thermostat. However, this is only feasible under laboratory conditions with small temperature fluctuations and a powerful power supply to heat the thermostatic oven. 
 
 Fortunately, there is a second way and that is to phase couple an ordinary crystal to an atomic clock. This is very easy to achieve these days with a GPS system that uses ultra-precise timing controlled by just an atomic clock. Pico-WSPRer uses the latter method. 
-I don't want to deal with this phase hinge here, we will assume that the clock frequency of the pico already has the necessary stability. The question is how we derive the necessary frequencies for WSPR modulation from this accurate clock.
+I don't want to deal with this phase lock loop here, we will assume that the clock frequency of the pico already has the necessary stability. The question is how we derive the necessary frequencies for WSPR modulation from this accurate clock.
 
 ## An example of required frequencies 
 The RP2040 processor has several ways of generating the master clock (they are described in detail in the datasheet). The Pico-WSPRer uses the crystal oscillator on the RP2040 pico board, which has a frequency of 12 MHz from which the master clock frequency is derived, defaulting to 125 MHz. However, the frequency is very easily adjustable in software, the processor can be strongly overclocked or, on the contrary, its frequency can be significantly reduced. This of course has an effect on its power consumption, so for pico balloon solar powered applications we try to set it as low as possible. 
@@ -63,9 +63,9 @@ LOOP3:
 ```
 
 ## Feeding the PIO with halfperiod lenght values
-The reason why we always generate two periods with PIO and not just one is simple. We have to constantly feed the PIO with new calculated values ​​of the period lengths, and we simply do not have time to calculate them during one period of the generator.
+The reason why we always generate two periods with PIO and not just single one is simple. We have to constantly feed the PIO with new calculated values ​​of the period lengths, and we simply do not have time to calculate them during one period of the generator.
 
-Even so, the calculation time is so critical that it is not possible to use floating point arithmetic. The calculation can only be done using fixed point arithmetic and an infinite loop, which runs on a separate core of the RP2040 processor. So this loop is the second part of the magic of the RP2040 generator. It is written in C using fixed point arithmetic and after translation, the entire calculation in assembler takes only about 11 clock cycles of the processor core (Remember? Two PIO periods take about 16 clock cycles > 11 cycles for calculation).
+Even so, the calculation time is so critical that it is not possible to use floating point arithmetic. The calculation can only be done using fixed point arithmetic and an infinite loop, which runs on a separate core 1 of the RP2040 processor. So this loop is the second part of the magic of the RP2040 generator. It is written in C using fixed point arithmetic and after translation, the entire infinite loop takes in assembler only about 11 clock cycles of the processor core 1 (Remember? Two PIO periods take about 16 clock cycles > 11 cycles for calculation).
 
 ### Here is the loop:
 
